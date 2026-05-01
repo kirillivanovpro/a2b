@@ -1,204 +1,114 @@
-<!DOCTYPE html>
-<html lang="lv">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A2B Transport — Kravas pārvadājumi Daugavpilī</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f5f5f5; color: #333; line-height: 1.6; }
-        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-        header { background: linear-gradient(135deg, #1a5f2a 0%, #124a1f 100%); color: white; padding: 40px 20px; text-align: center; }
-        header h1 { font-size: 36px; margin-bottom: 10px; }
-        header p { font-size: 18px; opacity: 0.9; margin: 5px 0; }
-        .phone { font-size: 32px; font-weight: bold; margin: 20px 0; color: #ff6b35; }
-        .btn { display: inline-block; background: #ff6b35; color: white; padding: 15px 30px; text-decoration: none; border-radius: 25px; font-size: 18px; font-weight: bold; margin: 10px; transition: transform 0.3s; }
-        .btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,107,53,0.4); }
-        .services { background: white; padding: 30px; margin: 20px 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .service { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-        .service:last-child { border-bottom: none; }
-        .service-info { flex: 1; min-width: 200px; }
-        .service-info h3 { color: #1a5f2a; margin-bottom: 5px; }
-        .price { color: #ff6b35; font-size: 28px; font-weight: bold; }
-        .form-section { background: white; padding: 30px; margin: 20px 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 5px; font-size: 16px; font-family: inherit; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #1a5f2a; }
-        button { background: #1a5f2a; color: white; padding: 15px 40px; border: none; border-radius: 25px; font-size: 18px; cursor: pointer; width: 100%; transition: background 0.3s; }
-        button:hover { background: #124a1f; }
-        .footer { background: #1a1a2e; color: white; text-align: center; padding: 30px 20px; margin-top: 30px; }
-        .footer p { margin: 5px 0; opacity: 0.8; }
-        .success { display: none; background: #d4edda; color: #155724; padding: 20px; border-radius: 5px; margin-top: 20px; text-align: center; font-size: 18px; }
-        .error { display: none; background: #f8d7da; color: #721c24; padding: 20px; border-radius: 5px; margin-top: 20px; text-align: center; font-size: 18px; }
-        @media (max-width: 600px) {
-            header h1 { font-size: 28px; }
-            .phone { font-size: 24px; }
-            .btn { display: block; margin: 10px auto; width: 90%; }
-            .service { flex-direction: column; text-align: center; }
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1>🚛 A2B Transport</h1>
-        <p>Kravas pārvadājumi un atkritumu izvešana</p>
-        <p>📍 Daugavpils un Latgale</p>
-        <div class="phone">📞 +371 20 000 000</div>
-        <a href="https://wa.me/37120000000" class="btn">💬 Rakstīt WhatsApp</a>
-        <a href="tel:+37120000000" class="btn">📞 Zvanīt tagad</a>
-    </header>
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+    .slice(0, 1200);
+}
 
-    <div class="container">
-        <div class="services">
-            <h2 style="text-align: center; margin-bottom: 20px; color: #1a5f2a;">💰 Fiksētas cenas — bez pārsteigumiem</h2>
+function normalizePhone(value = '') {
+  return String(value).replace(/[^+\d]/g, '').slice(0, 20);
+}
 
-            <div class="service">
-                <div class="service-info">
-                    <h3>🚚 Pārvākšanās pa pilsētu</h3>
-                    <p>Pirmais stunda + krāvējs iekļauts</p>
-                </div>
-                <div class="price">40 €</div>
-            </div>
+function getBody(req) {
+  if (!req.body) return {};
 
-            <div class="service">
-                <div class="service-info">
-                    <h3>🗑️ Atkritumu izvešana</h3>
-                    <p>Utilizācija poligonā iekļauta</p>
-                </div>
-                <div class="price">30 €/m³</div>
-            </div>
+  if (typeof req.body === 'string') {
+    try {
+      return JSON.parse(req.body);
+    } catch {
+      return {};
+    }
+  }
 
-            <div class="service">
-                <div class="service-info">
-                    <h3>📦 Komplekts "Pārvākšanās + izvešana"</h3>
-                    <p>3 stundas darba + līdz 3 m³ atkritumu</p>
-                </div>
-                <div class="price">120 €</div>
-            </div>
+  return req.body;
+}
 
-            <div class="service">
-                <div class="service-info">
-                    <h3>🛣️ Izbraukums ārpus pilsētas</h3>
-                    <p>Turpu-atpakaļ, minimāli 60 €</p>
-                </div>
-                <div class="price">0,55 €/km</div>
-            </div>
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({
+      ok: false,
+      error: 'Method not allowed'
+    });
+  }
 
-            <div class="service">
-                <div class="service-info">
-                    <h3>⚡ Steidzams izsaukums</h3>
-                    <p>Iziešana 60 minūšu laikā</p>
-                </div>
-                <div class="price">+15 €</div>
-            </div>
-        </div>
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
 
-        <div class="form-section">
-            <h2 style="text-align: center; margin-bottom: 20px; color: #1a5f2a;">📝 Pasūtīt pakalpojumu tiešsaistē</h2>
-            <p style="text-align: center; color: #666; margin-bottom: 20px;">Aizpildiet formu — mēs sazināsimies 10 minūšu laikā</p>
+  if (!token || !chatId) {
+    return res.status(500).json({
+      ok: false,
+      error: 'Telegram environment variables are not configured'
+    });
+  }
 
-            <form id="orderForm">
-                <input type="text" id="name" placeholder="Jūsu vārds *" required>
-                <input type="tel" id="phone" placeholder="Telefona numurs * (piemēram: 20000000)" required>
-                <select id="service" required>
-                    <option value="">Izvēlieties pakalpojumu *</option>
-                    <option value="move">🚚 Pārvākšanās pa pilsētu</option>
-                    <option value="waste">🗑️ Atkritumu izvešana</option>
-                    <option value="package">📦 Komplekts "Pārvākšanās + izvešana"</option>
-                    <option value="outcity">🛣️ Izbraukums ārpus pilsētas</option>
-                    <option value="urgent">⚡ Steidzams izsaukums</option>
-                </select>
-                <input type="text" id="address" placeholder="Adrese (no kurienes uz kurieni)">
-                <textarea id="details" rows="4" placeholder="Detaļas: kas jāpārvieto, datums, laiks, īpašas vēlmes..."></textarea>
-                <button type="submit">📨 Nosūtīt pieteikumu</button>
-            </form>
+  const body = getBody(req);
 
-            <div id="success" class="success">
-                ✅ <strong>Paldies!</strong> Jūsu pieteikums ir nosūtīts. Mēs sazināsimies ar jums 10 minūšu laikā.
-            </div>
-            <div id="error" class="error">
-                ❌ <strong>Kļūda!</strong> Lūdzu, zvaniet pa tālruni: +371 20 000 000
-            </div>
-        </div>
+  if (body.company) {
+    return res.status(200).json({ ok: true });
+  }
 
-        <div class="services" style="text-align: center;">
-            <h3 style="color: #1a5f2a; margin-bottom: 15px;">🌟 Kāpēc izvēlēties A2B?</h3>
-            <p>✅ Fiksētas cenas — zināt pirms pasūtījuma</p>
-            <p>✅ Iziešana 60 minūtēs</p>
-            <p>✅ Darbojamies katru dienu, arī brīvdienās</p>
-            <p>✅ Krāvējs iekļauts pirmajā stundā</p>
-            <p>✅ Čeks un garantija katram pasūtījumam</p>
-        </div>
-    </div>
+  const name = escapeHtml(body.name);
+  const phone = normalizePhone(body.phone);
+  const service = escapeHtml(body.service);
+  const date = escapeHtml(body.date || 'Nav norādīts / не указано');
+  const address = escapeHtml(body.address || 'Nav norādīta / не указан');
+  const details = escapeHtml(body.details || 'Nav / нет');
+  const lang = escapeHtml(body.lang || 'lv');
+  const page = escapeHtml(body.page || 'Website');
 
-    <div class="footer">
-        <p style="font-size: 20px; font-weight: bold;">📞 +371 20 000 000</p>
-        <p>💬 WhatsApp | ✉️ info@a2btransport.lv</p>
-        <p>📍 Daugavpils, Latvija</p>
-        <p>🕐 Darba laiks: 07:00—22:00 | Katru dienu</p>
-        <p style="margin-top: 15px; opacity: 0.6;">© 2025 A2B Transport. Visas tiesības aizsargātas.</p>
-    </div>
+  if (!name || !phone || !service) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Missing required fields'
+    });
+  }
 
-    <script>
-        const BOT_TOKEN = '8549358604:AAEfQqN5tqmU7sE1dT_fc6i4FwWnX2dwhBo';
-        const CHAT_ID = '370851166';
+  const message = `🚨 <b>JAUNS PIETEIKUMS A2B</b>
 
-        document.getElementById('orderForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const name = document.getElementById('name').value;
-            const phone = document.getElementById('phone').value;
-            const service = document.getElementById('service').value;
-            const address = document.getElementById('address').value;
-            const details = document.getElementById('details').value;
-
-            const serviceNames = {
-                'move': '🚚 Pārvākšanās pa pilsētu',
-                'waste': '🗑️ Atkritumu izvešana',
-                'package': '📦 Komplekts',
-                'outcity': '🛣️ Ārpus pilsētas',
-                'urgent': '⚡ Steidzams'
-            };
-
-            const message = `🚨 <b>JAUNS PIETEIkUMS A2B!</b>
-
-👤 <b>Vārds:</b> ${name}
+👤 <b>Vārds / имя:</b> ${name}
 📞 <b>Telefons:</b> ${phone}
-🎯 <b>Pakalpojums:</b> ${serviceNames[service]}
-📍 <b>Adrese:</b> ${address || 'Nav norādīta'}
-📝 <b>Detaļas:</b> ${details || 'Nav'}
-⏰ <b>Laiks:</b> ${new Date().toLocaleString('lv-LV')}
+🎯 <b>Pakalpojums / услуга:</b> ${service}
+🕐 <b>Kad / когда:</b> ${date}
+📍 <b>Adrese / адрес:</b> ${address}
+📝 <b>Detaļas / детали:</b> ${details}
+🌐 <b>Valoda:</b> ${lang}
+🔗 <b>Lapa:</b> ${page}
+⏰ <b>Laiks:</b> ${new Date().toLocaleString('lv-LV', { timeZone: 'Europe/Riga' })}
 
-👉 <a href="tel:${phone}">Zvanīt klientam</a>`;
+👉 <a href="tel:${phone}">Zvanīt klientam / позвонить клиенту</a>`;
 
-            try {
-                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: CHAT_ID,
-                        text: message,
-                        parse_mode: 'HTML'
-                    })
-                });
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      })
+    });
 
-                const data = await response.json();
+    const data = await response.json();
 
-                if (data.ok) {
-                    document.getElementById('success').style.display = 'block';
-                    document.getElementById('error').style.display = 'none';
-                    document.getElementById('orderForm').reset();
-                    setTimeout(() => {
-                        document.getElementById('success').style.display = 'none';
-                    }, 5000);
-                } else {
-                    throw new Error(data.description);
-                }
-            } catch (error) {
-                console.error('Kļūda:', error);
-                document.getElementById('error').style.display = 'block';
-                document.getElementById('success').style.display = 'none';
-            }
-        });
-    </script>
-</body>
-</html>
+    if (!response.ok || !data.ok) {
+      return res.status(502).json({
+        ok: false,
+        error: data.description || 'Telegram request failed'
+      });
+    }
+
+    return res.status(200).json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      error: 'Server error'
+    });
+  }
+}
